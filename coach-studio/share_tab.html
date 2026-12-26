@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Share a table · Poker Coach</title>
+<style>
+:root{color-scheme:dark;--ink:#f4f7fb;--muted:#a7b6c8;--edge:#2a3544;--panel:#141b25;--mint:#64e8bd;--blue:#96bbff;--gold:#ffd288}
+*{box-sizing:border-box}
+body{margin:0;background:#0c1016;color:var(--ink);font:15px/1.5 "Segoe UI",sans-serif}
+[hidden]{display:none!important}
+header,.row{display:flex;align-items:center;gap:12px}
+header{height:72px;padding:0 4vw;background:#10161e;border-bottom:1px solid var(--edge)}
+strong{font-weight:650}header strong{font-size:20px;letter-spacing:-.5px}
+.spacer{flex:1}
+.accent{color:var(--mint)}
+.state{font-size:13px;font-weight:600;background:#1a2a31;border-radius:30px;padding:6px 13px;color:#b1ddcf}
+button,select{font:600 14px "Segoe UI",sans-serif;border:1px solid #364455;background:#202a38;color:var(--ink);padding:11px 16px;border-radius:9px;cursor:pointer}
+button:enabled:hover{background:#2c3b4e}
+button:disabled{opacity:.42;cursor:default}
+button.primary{background:var(--mint);border-color:transparent;color:#08251e}
+button.primary:enabled:hover{background:#95f4d7}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{width:min(94vw,1800px);margin:clamp(20px,4vh,54px) auto}
+.intro{max-width:720px;margin:8vh auto 0;padding:clamp(24px,5vw,54px);border:1px solid var(--edge);border-radius:20px;background:radial-gradient(ellipse at top right,#163333 0,transparent 58%),var(--panel)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,38px);letter-spacing:-1.2px;line-height:1.14;margin:12px 0 16px}
+h2{font-size:22px;letter-spacing:-.5px}
+h3{font-size:18px}p,small{color:var(--muted)}
+p{max-width:62ch}small{font-size:13px}
+.kicker{font-weight:700;font-size:12px;letter-spacing:1.8px;text-transform:uppercase;color:var(--mint)}
+.steps{display:grid;gap:17px;margin:28px 0}
+.step{display:flex;align-items:center;gap:14px}
+.number{background:#213a38;color:var(--mint);font-weight:650;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;flex-shrink:0}
+#choose{font-size:16px;padding:14px 25px;margin-bottom:17px}
+#message{margin:12px auto;max-width:720px;color:var(--gold);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:22px}
+#desk{min-width:0}
+#stage{position:relative;margin:15px auto;background:#04080e;overflow:hidden;border-radius:10px;isolation:isolate}
+video,#still,#marks{display:block;position:absolute;width:100%;height:100%;inset:0}
+#marks{touch-action:none;cursor:crosshair;user-select:none}
+#marks.locked{cursor:default}
+.mark{position:absolute;border:2px solid var(--tone);background:color-mix(in srgb,var(--tone) 10%,transparent);pointer-events:none}
+.mark b{position:absolute;left:-2px;bottom:100%;white-space:nowrap;background:var(--tone);color:#111924;padding:1px 5px;font-size:11px;border-radius:4px 4px 0 0}
+.mark.low b{bottom:auto;top:100%;border-radius:0 0 4px 4px}
+.mark.current{outline:1px solid #fff;outline-offset:1px}
+aside{border:1px solid var(--edge);border-radius:15px;padding:20px;display:flex;flex-direction:column;gap:15px;background:var(--panel)}
+aside .row{justify-content:space-between}
+select{padding:7px 12px}
+#preset{width:100%}
+#autoHelp{font-size:14px}
+#manual{display:contents}
+#mode{line-height:1.55}
+input{accent-color:var(--mint);width:17px;height:17px;vertical-align:middle}
+#targets{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:33vh;overflow:auto;padding:3px}
+#targets button{padding:8px 5px;font-size:13px;text-align:left;padding-left:10px}
+#targets .active{border-color:var(--mint);background:#173630;color:var(--mint)}
+#targets .set{color:var(--mint)}
+#help{min-height:64px;font-size:14px}
+#tip{font-size:14px;max-width:85ch}
+#stop{color:#ffa9ae}
+#liveBox{gap:14px}
+#liveBox p{margin:10px 0 22px}
+#liveBox button{width:100%}
+#liveBox .kicker{margin-bottom:5px}
+#start{width:100%;padding:13px}
+.rule{height:1px;background:var(--edge)}
+@media(max-width:930px){
+ .grid{grid-template-columns:1fr}.intro{margin:20px auto}.wrap{margin-top:16px}
+ #targets{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+ #help{min-height:0}header{padding:0 3vw;height:60px}header strong{font-size:17px}
+}
+</style>
+</head>
+<body>
+<header>
+<svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#64e8bd"/><path d="M12 2C10 6 4 8 4 13a4 4 0 0 0 7 2q0 4-3 6h8q-3-2-3-6a4 4 0 0 0 7-2C20 8 14 6 12 2" fill="#0a211f"/><path d="M6.6 12Q12 6 17.4 12Q12 18 6.6 12" fill="#64e8bd"/><circle cx="12" cy="12" r="2" fill="#0a211f"/></svg>
+<strong>Sharingan <span class="accent">Coach</span></strong><span class="spacer"></span>
+<span class="state" id="state" role="status">Connecting…</span><button id="stop" hidden>Stop sharing</button>
+</header>
+<main class="wrap">
+<p id="message" role="alert"></p>
+<section class="intro" id="intro">
+<div class="kicker">Desktop table</div>
+<h1 id="introTitle">Share one game tab</h1>
+<p id="introBody">Keep the table open in another tab in this browser. Your browser will ask you which tab to share.</p>
+<div class="steps" id="steps">
+<div class="step"><span class="number">1</span><div><strong>Choose the game tab</strong><p>Use the tab list in Chrome or Edge. Leave audio off.</p></div></div>
+<div class="step"><span class="number">2</span><div><strong>Return here to check the preview</strong><p>Rebet desktop finds your seat and the board automatically. You can also mark them yourself.</p></div></div>
+<div class="step"><span class="number">3</span><div><strong>Start Coach</strong><p>Check the card readings in the desktop app. Keep this page open.</p></div></div>
+</div>
+<button id="choose" class="primary" disabled>Choose game tab</button>
+<p id="privacy"><small>Video stays on this PC. Coach can read the visible tab and save hands in local History. It sends no clicks or keystrokes to the game.</small></p>
+</section>
+<section id="workspace" class="grid" hidden>
+<div id="desk">
+<div class="row"><h2 id="heading">Mark the table</h2><span class="spacer"></span><button id="freeze">Freeze preview</button><button id="change">Change tab</button></div>
+<div id="stage">
+<video id="video" autoplay muted playsinline></video>
+<canvas id="still" hidden></canvas>
+<div id="marks" aria-label="Drag around a table region"></div>
+</div>
+<p id="tip">Only this preview is frozen when you select Freeze preview. The game keeps running. Coach receives video only after you press Start Coach.</p>
+</div>
+<aside id="setup">
+<div class="kicker">Table setup</div>
+<select id="preset" aria-label="Table layout"><option value="rebet">Rebet desktop · Automatic</option><option value="custom">Mark regions manually</option></select>
+<p id="autoHelp">Keep the whole green table and the Rebet logo visible. Coach reads your cards at the bottom center and counts active opponents from their card backs.</p>
+<label class="row"><strong id="countLabel">Active opponents</strong><select id="players" aria-labelledby="countLabel"></select></label>
+<div id="manual" hidden>
+<label><input type="checkbox" id="advanced"> Track bets and turns</label>
+<div class="rule"></div>
+<h3 id="target"></h3>
+<p id="help"></p>
+<div id="targets"></div>
+<div class="row"><small id="progress"></small><button id="clear">Clear marks</button></div>
+</div>
+<div class="spacer"></div>
+<button class="primary" id="start" disabled>Start Coach</button>
+<small id="mode"></small>
+</aside>
+<aside id="liveBox" hidden>
+<div class="kicker">Connected to Coach</div>
+<h2>Return to your table</h2>
+<p>Keep this page open. Check the video and readings in the Poker Coach desktop window.</p>
+<strong id="liveMode"></strong>
+<p id="liveNote"></p>
+<button id="edit">Edit layout</button>
+</aside>
+</section>
+</main>
+<script nonce="SCRIPT_NONCE">
+'use strict';
+const $ = id => document.getElementById(id);
+const token = location.hash.slice(1);
+history.replaceState(null, '', '/');
+const video = $('video'), stage = $('stage'), marks = $('marks'), still = $('still');
+const output = document.createElement('canvas');
+const ctx = output.getContext('2d', {alpha:false});
+let socket, stream, track, saved, reader, sending = false, pending = false, closed = false;
+let encoder, inFlight = false;
+let width, height, rawW, rawH, regions = [], current = 0, drag, revision = 0, frameCallback;
+let applied = false;
+const state = text => $('state').textContent = text;
+const auto = () => $('preset').value==='rebet';
+const message = text => $('message').textContent = text;
+const send = data => { if (socket?.readyState === 1) socket.send(data); };
+const endTracks = () => {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  video.srcObject = stream = track = null;
+  still.width = output.width = 1;
+};
+function stopFrames() {
+  ++revision;
+  if (sending || pending) send('pause');
+  sending = pending = inFlight = false;
+  encoder?.terminate();
+  encoder = null;
+  reader?.cancel().catch(()=>{});
+  reader = null;
+  if (frameCallback) video.cancelVideoFrameCallback(frameCallback);
+  frameCallback = null;
+}
+function finish(text = 'Sharing ended') {
+  if (closed) return;
+  closed = true;
+  stopFrames();
+  endTracks();
+  socket?.close();
+  $('workspace').hidden = $('steps').hidden = $('choose').hidden = $('stop').hidden = $('privacy').hidden = true;
+  $('intro').hidden = false;
+  $('introTitle').textContent = text;
+  $('introBody').textContent = 'You can close this page. To share another tab, click Share tab in the desktop app.';
+  state('Disconnected');
+  message('');
+}
+window.addEventListener('pagehide', () => finish());
+$('stop').onclick = () => finish();
+if (!token) finish('Open a new share from Coach');
+else {
+  socket = new WebSocket('ws://' + location.host + '/tab/' + token);
+  socket.onclose = () => finish('Coach disconnected');
+  socket.onmessage = ({data}) => {
+    if (data === 'ok') { inFlight = false; return; }
+    if (data === 'layout-error') { setup(); message('Check the marked areas. Keep your cards and the board separate.'); return; }
+    if (data === 'ready') { begin(); return; }
+    saved = JSON.parse(data);
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      message('Open Coach using Chrome or Edge as your default browser to share a tab.');
+      state('Tab capture unavailable');
+      return;
+    }
+    $('choose').disabled = false;
+    state('Ready to share');
+  };
+}
+function populate(n) {
+  const advanced = !auto() && $('advanced').checked;
+  $('countLabel').textContent = advanced ? 'Seats including you' : 'Active opponents';
+  $('players').replaceChildren();
+  if (auto()) $('players').add(new Option('Auto', '0'));
+  for (let i=1; i<=7; i++) $('players').add(new Option(String(i + Number(advanced)), String(i)));
+  $('players').value = String(n);
+}
+populate(0);
+function fields() {
+  const list = [
+    ['Your cards', 'Drag one box around both of your cards. Include the rank and suit in each corner.', '#64e8bd'],
+    ['Board', 'Cover the row where all five community cards appear. Keep the pot and other labels outside.', '#96bbff']
+  ];
+  if ($('advanced').checked) {
+    list.push(['Pot', 'Cover the total pot amount, leaving out nearby bet amounts.', '#ffd288'],
+              ['Actions', 'Cover your Fold, Check or Call and Raise controls, including their prices.', '#ffd288']);
+    for (let i = 0; i <= Number($('players').value); i++) {
+      list.push([i ? 'Seat '+(i+1) : 'My seat', (i ? 'Go clockwise to the next player. ' : 'Begin with your own seat. ') +
+        'Include the card backs, avatar, turn highlight and stack. Leave bets outside.', '#64e8bd']);
+      list.push([i ? 'Bet '+(i+1) : 'My bet', 'Mark this seat’s bet amount on the felt, including where the number appears when chips are placed.', '#ffd288']);
+    }
+  }
+  return list;
+}
+function draw(box, index, working=false) {
+  const mark = document.createElement('div'), caption = document.createElement('b');
+  const [name,,color] = fields()[index];
+  const [x,y,r,b] = box;
+  mark.className = 'mark' + (y < .06 ? ' low' : '') + (working || index===current && !sending ? ' current' : '');
+  mark.style.cssText = '--tone:'+color+';left:'+100*x+'%;top:'+100*y+'%;width:'+100*(r-x)+'%;height:'+100*(b-y)+'%';
+  caption.textContent = name; mark.append(caption); marks.append(mark);
+}
+function paint(temp) {
+  marks.replaceChildren();
+  regions.forEach((box,i) => { if (box && !(temp && i===current)) draw(box,i); });
+  if (temp) draw(temp,current,true);
+}
+function render() {
+  $('manual').hidden = auto();
+  $('autoHelp').hidden = !auto();
+  $('freeze').hidden = auto() || sending;
+  $('heading').textContent = sending ? 'Shared game tab' : auto() ? 'Check your table' : 'Mark the table';
+  marks.classList.toggle('locked',auto() || sending);
+  const blocked = !track || track.muted || !width || width<480 || height<270 || pending;
+  if (auto()) {
+    $('start').disabled = blocked;
+    $('mode').textContent = 'Start before the blinds for move recommendations. If you select a number, Coach uses that count for card odds only.';
+    marks.replaceChildren();
+    return;
+  }
+  const list = fields();
+  const count = list.filter((_,i) => regions[i]).length;
+  current = Math.min(current,list.length-1);
+  $('target').textContent = list[current][0];
+  $('help').textContent = list[current][1];
+  $('progress').textContent = count+' of '+list.length+' marked';
+  $('mode').textContent = $('advanced').checked
+    ? 'Moves require verified cards, bets and a matching turn. Start before the blinds.'
+    : 'Card odds use the opponent count you select. Edit it as players fold. Enable tracking for move recommendations.';
+  $('start').disabled = count !== list.length || blocked;
+  $('targets').replaceChildren();
+  list.forEach(([name],i) => {
+    const b = document.createElement('button');
+    b.className = i===current ? 'active' : regions[i] ? 'set' : '';
+    b.textContent = (regions[i] ? '✓ ' : '') + name;
+    b.onclick = () => { current = i; render(); };
+    $('targets').append(b);
+    if (i===current) {
+      const container = $('targets');
+      if (b.offsetTop < container.scrollTop || b.offsetTop + b.offsetHeight > container.scrollTop + container.clientHeight)
+        container.scrollTop = b.offsetTop - container.clientHeight/2;
+    }
+  });
+  paint();
+}
+function next() {
+  const blank = fields().findIndex((_,i) => !regions[i]);
+  if (blank>=0) current=blank;
+  render();
+}
+$('advanced').onchange = () => { populate($('players').value); regions=regions.slice(0,2); next(); };
+$('preset').onchange = () => {
+  freeze(false); regions=[]; current=0; $('advanced').checked=false;
+  populate(auto()?0:1); setup();
+};
+$('players').onchange = () => { regions=regions.slice(0,fields().length); next(); };
+$('clear').onclick = () => { regions=[]; next(); };
+const point = e => {
+  const r = marks.getBoundingClientRect();
+  const unit = v => Math.min(1,Math.max(0,v));
+  return [unit((e.clientX-r.left)/r.width),unit((e.clientY-r.top)/r.height)];
+};
+function rect(e) {
+  const [x,y]=point(e), [a,b]=drag;
+  return [Math.min(a,x),Math.min(b,y),Math.max(a,x),Math.max(b,y)];
+}
+marks.onpointerdown = e => {
+  if (auto() || sending || pending || e.button!==0 || !e.isPrimary) return;
+  message(''); marks.setPointerCapture(e.pointerId); drag = point(e);
+};
+marks.onpointermove = e => { if (drag && e.isPrimary) paint(rect(e)); };
+marks.onpointercancel = () => { drag = null; paint(); };
+marks.onpointerup = e => {
+  if (!drag || !e.isPrimary) return;
+  const box = rect(e); drag = null;
+  if (box[2]-box[0]<.015 || box[3]-box[1]<.015) { paint(); message('Drag a larger rectangle around the whole area.'); return; }
+  regions[current]=box; next();
+};
+function fit() {
+  if (!rawW) return;
+  stage.style.aspectRatio = rawW+' / '+rawH;
+  stage.style.width = Math.min($('desk').clientWidth, Math.max(340,innerHeight-265)*rawW/rawH)+'px';
+}
+new ResizeObserver(fit).observe($('desk'));
+window.addEventListener('resize',fit);
+function freeze(on) {
+  if (on) {
+    still.width = width; still.height = height;
+    still.getContext('2d').drawImage(video,0,0,width,height);
+  }
+  still.hidden = !on;
+  $('freeze').textContent = on ? 'Live preview' : 'Freeze preview';
+}
+$('freeze').onclick = () => freeze(still.hidden);
+function setup() {
+  stopFrames(); freeze(false);
+  $('liveBox').hidden = true;
+  $('setup').hidden = $('freeze').hidden = false;
+  $('heading').textContent = 'Mark the table';
+  $('tip').textContent = auto() ? 'Video goes to Coach only after you press Start Coach. Keep this tab open while you play.' :
+    'You can freeze the preview to mark a hand. The game keeps running. Video goes to Coach only when you press Start Coach.';
+  marks.classList.remove('locked');
+  state('Preview only'); message(''); render();
+}
+$('edit').onclick = setup;
+function dimensions() {
+  if (!track || !video.videoWidth || !video.videoHeight) return;
+  if (rawW === video.videoWidth && rawH === video.videoHeight) return;
+  const changed = !!rawW;
+  rawW = video.videoWidth; rawH = video.videoHeight;
+  const factor = Math.min(1,2560/rawW,1600/rawH);
+  width = Math.round(rawW*factor); height = Math.round(rawH*factor);
+  regions = []; current = 0;
+  if (!applied && saved && (saved.automatic || (saved.width===width && saved.height===height))) {
+    $('preset').value = saved.automatic ? 'rebet' : 'custom';
+    $('advanced').checked = !saved.automatic && !!saved.seats.length;
+    populate(saved.opponents);
+    if (!saved.automatic) {
+      regions = [saved.hole,saved.board];
+      if (saved.seats.length) regions.push(saved.pot,saved.controls,...saved.seats.flat());
+    }
+  }
+  const resume = changed && sending && auto();
+  applied = true; setup(); fit();
+  if (changed && !auto()) message('The tab size changed. Mark the new positions before resuming.');
+  if (width<480 || height<270) message('Enlarge the game window to at least 480 × 270.');
+  else if (resume && !track.muted) $('start').click();
+}
+video.addEventListener('resize',dimensions);
+async function choose() {
+  if (closed) return;
+  stopFrames(); endTracks();
+  $('choose').disabled = true;
+  $('workspace').hidden = $('stop').hidden = true; $('intro').hidden = false;
+  rawW = rawH = 0; applied = false;
+  message(''); state('Choosing a tab');
+  let candidate;
+  try {
+    candidate = await navigator.mediaDevices.getDisplayMedia({
+      video:{displaySurface:'browser',width:{ideal:2560},height:{ideal:1600},
+             resizeMode:'none',frameRate:{ideal:8,max:12}},audio:false,
+      selfBrowserSurface:'exclude',monitorTypeSurfaces:'exclude',surfaceSwitching:'exclude'
+    });
+    if (closed) { candidate.getTracks().forEach(t=>t.stop()); return; }
+    const t = candidate.getVideoTracks()[0];
+    if (t.getSettings().displaySurface !== 'browser') {
+      candidate.getTracks().forEach(t=>t.stop());
+      message('Choose a single browser tab in Chrome or Edge. Windows and full screens are excluded.');
+      state('Choose a tab'); return;
+    }
+    stream = candidate; track = t;
+    t.onended = () => { if (track===t) finish(); };
+    t.onmute = () => { if (track===t) { setup(); message('Tab capture paused. Check the game, then press Start Coach again.'); } };
+    t.onunmute = () => { if (track===t) render(); };
+    video.srcObject = stream;
+    await video.play();
+    if (closed || track!==t) return;
+    $('workspace').hidden = $('stop').hidden = false; $('intro').hidden = true;
+    dimensions(); fit(); render();
+    t.applyConstraints?.({width:{ideal:2560},height:{ideal:1600},resizeMode:'none',
+                          frameRate:{min:4,ideal:8,max:12}}).catch(()=>{});
+  } catch (error) {
+    if (!closed) {
+      endTracks(); state('Ready to share');
+      message(error.name==='NotAllowedError' ? 'No tab selected. You can try again.' : 'Tab capture failed. Try the game in Chrome or Edge.');
+    }
+  } finally { $('choose').disabled = false; }
+}
+$('choose').onclick = $('change').onclick = choose;
+$('start').onclick = () => {
+  if (!track || track.muted || width<480 || height<270) return;
+  const seats = [];
+  for (let i=4; i<regions.length; i+=2) seats.push(regions.slice(i,i+2));
+  saved = {width,height,automatic:auto(),opponents:Number($('players').value),hole:regions[0],board:regions[1],seats,pot:regions[2],controls:regions[3]};
+  pending = true; $('start').disabled = true;
+  send(JSON.stringify(saved));
+};
+async function begin() {
+  if (!pending || !track || track.muted || closed) { send('pause'); return; }
+  const id = ++revision;
+  pending = false; sending = true;
+  message(''); freeze(false);
+  $('setup').hidden = $('freeze').hidden = true; $('liveBox').hidden = false;
+  $('heading').textContent = 'Shared game tab';
+  $('tip').textContent = 'Only the selected tab is shared. Stop sharing here, in your browser, or in the desktop app.';
+  $('liveMode').textContent = auto() ? 'Rebet desktop' : saved.seats.length ? 'Tracking '+saved.seats.length+' seats' : 'Card odds only';
+  $('liveNote').textContent = !saved.opponents ? 'Reading the bottom center seat. A move requires verified bets and visible turn controls.' :
+    saved.seats.length ? 'Coach waits for a verified betting sequence before suggesting a move.' :
+    'Using '+saved.opponents+(saved.opponents===1 ? ' opponent.' : ' opponents.')+' Update this count when players fold.';
+  state('Sharing locally'); marks.classList.add('locked'); paint();
+  let last = -Infinity;
+  function deliver(blob) {
+    if (revision!==id || !sending) return;
+    if (!blob || blob.size>3145728) { setup(); message('The video frame was too large. Make the game window smaller.'); return; }
+    // A late encode must not return as new evidence for an old turn.
+    if (performance.now()-last > 300) { inFlight=false; return; }
+    send(blob);
+  }
+  function fallback() {
+    if (revision!==id || !sending) return;
+    encoder?.terminate();
+    encoder = null;
+    inFlight = false;
+    output.width=width; output.height=height;
+  }
+  if (window.MediaStreamTrackProcessor && window.Worker && window.OffscreenCanvas) {
+    try {
+      encoder = new Worker('/tab_encoder.js');
+      encoder.onmessage = ({data}) => data ? deliver(data) : fallback();
+      encoder.onerror = encoder.onmessageerror = fallback;
+    } catch { fallback(); }
+  } else fallback();
+  function frame(source) {
+    if (revision!==id || !sending || inFlight || !track || track.muted || socket.bufferedAmount>0) return;
+    if (video.videoWidth!==rawW || video.videoHeight!==rawH) { dimensions(); return; }
+    const now = performance.now();
+    if (now-last < 100) return;
+    last=now; inFlight=true;
+    if (encoder) {
+      try { encoder.postMessage({frame:source, width, height}, [source]); }
+      catch { fallback(); }
+    } else {
+      ctx.drawImage(source,0,0,width,height);
+      output.toBlob(deliver,'image/jpeg',.94);
+    }
+  }
+  try {
+    // Using the video track directly keeps foreground game tabs working even
+    // when the browser throttles animation callbacks on this setup page.
+    if (window.MediaStreamTrackProcessor) {
+      const source = new MediaStreamTrackProcessor({track,maxBufferSize:1}).readable.getReader();
+      reader = source;
+      while (revision===id) {
+        const {value,done} = await source.read();
+        if (done) break;
+        try { frame(value); } finally { value.close(); }
+      }
+      if (revision===id) finish();
+    } else {
+      const tick = () => {
+        if (revision!==id) return;
+        frame(video); frameCallback = video.requestVideoFrameCallback(tick);
+      };
+      frameCallback = video.requestVideoFrameCallback(tick);
+    }
+  } catch {
+    if (revision===id) { setup(); message('Capture interrupted. Choose the game tab again.'); }
+  }
+}
+</script>
+</body>
+</html>

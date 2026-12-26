@@ -1,0 +1,39 @@
+target/
+data/run-*
+data/probe-*
+data/buckets-200/
+data/pokerbench/
+logs/
+*.log
+*.out
+*.stop
+.env*
+scripts/infra/archive/state/
+__pycache__/
+.DS_Store
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
+
+# local hosted-stack e2e data
+data/local-e2e/
+deploy/local/.env
+
+# build / package output
+node_modules/
+dist/
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# weights, archives, secrets, local databases
+*.plcp
+*.plcp.part-*
+*.tar
+*.pem
+*.key
+*.db
+tinybp/
